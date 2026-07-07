@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+LABEL maintainer="mlops-pipeline"
+LABEL description="ML Pipeline: ingestion, preprocessing, training"
+
+WORKDIR /app
+
+# Install system deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY requirements.pipeline.txt .
+RUN pip install --no-cache-dir -r requirements.pipeline.txt
+
+# Copy source
+COPY src/ ./src/
+COPY data/ ./data/
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+
+CMD ["python", "src/pipeline_runner.py"]
